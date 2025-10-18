@@ -8,69 +8,80 @@ import { API_BASE_URL } from "../api";
 const BookList: React.FC = () => {
   const [books, setBooks] = useState<Book[]>([]);
 
+  // Buscar livros da API
   const fetchBooks = async () => {
     try {
       const response = await axios.get<Book[]>(API_BASE_URL);
-        setBooks(response.data);
+      setBooks(response.data);
     } catch (error) {
       console.error("Erro ao buscar livros:", error);
     }
   };
 
-
+  // Adicionar livro
   const addBook = async (book: Book) => {
     try {
       const response = await axios.post<Book>(API_BASE_URL, book);
-      setBooks([...books, response.data]);
+      setBooks((prev) => [...prev, response.data]);
     } catch (error) {
       console.error("Erro ao adicionar livro:", error);
     }
   };
 
+  // Remover livro
   const deleteBook = async (id: string) => {
     try {
       await axios.delete(`${API_BASE_URL}/${id}`);
-      setBooks(books.filter((book) => book._id !== id));
+      setBooks((prev) => prev.filter((book) => book._id !== id));
     } catch (error) {
       console.error("Erro ao remover livro:", error);
     }
   };
 
+  // Alternar status do livro
   const toggleBookStatus = async (book: Book) => {
-    try {!book._id) return;
-        const updatedStatus = book.status === "Lido" ? "Não lido" : "Lido";
-        try {
-            await axios.put(`${API_BASE_URL}/${book._id}`, 
-                setBooks((prev) =>
-                    prev.map((b) =>
-                        b._id === book._id ? { ...b, status: updatedStatus } : b
-                    )
-                );
-        } catch (error) {
-            console.error("Erro ao atualizar status do livro:", error);
-        }
+    if (!book._id) return;
 
-                
-    };
+    // ⚡ Envia objeto sem _id para a API
+    const updatedBook = {
+      title: book.title,
+      author: book.author,
+      status: book.status === "Lido" ? "Não lido" : "Lido",
+    } as const;
 
-    useEffect(() => {
-        fetchBooks();
-    }, []);
+    try {
+      await axios.put(`${API_BASE_URL}/${book._id}`, updatedBook);
 
-    return (
-        <div>
-            <h1>Catálogo de Livros</h1>
-            <BookForm onAdd={addBook} />
-            {books.map((book) => (
-                <BookItem
-                    key={book._id}
-                    book={book}
-                    onDelete={deleteBook}
-                    onToggleStatus={toggleBookStatus}
-                />
-            ))}
-        </div>
-    );
-}
-                
+      // Atualiza o estado local apenas com o status
+      setBooks((prev) =>
+        prev.map((b) =>
+          b._id === book._id ? { ...b, status: updatedBook.status } : b
+        )
+      );
+    } catch (error) {
+      console.error("Erro ao atualizar status do livro:", error);
+    }
+  };
+
+  // Carregar livros ao iniciar
+  useEffect(() => {
+    fetchBooks();
+  }, []);
+
+  return (
+    <div>
+      <h1>Catálogo de Livros</h1>
+      <BookForm onAdd={addBook} />
+      {books.map((book) => (
+        <BookItem
+          key={book._id}
+          book={book}
+          onDelete={deleteBook}
+          onToggleStatus={toggleBookStatus}
+        />
+      ))}
+    </div>
+  );
+};
+
 export default BookList;

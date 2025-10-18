@@ -1,0 +1,1 @@
+export const API_BASE_URL = "https://crudcrud.com/api/2fec7cb3a6624632b1dffa0c0d61e4eb/livros";

@@ -1,21 +1,26 @@
 import React from "react";
-import { BookItemProps } from "../types";
-import { on } from "events";
+import { Book, BookItemProps } from "../types";
 
 const BookItem: React.FC<BookItemProps> = ({ book, onDelete, onToggleStatus }) => {
   return (
-    <div style ={{ border: "1px solid #ccc", margin: "8px", padding: "8px" }}>
-        <h3>{book.title}</h3>
-        <p>Autor: {book.author}</p>
-        <p>Status: {book.status}</p>
-        <button onClick={() => onDelete(book._id!)}>Remover</button>
-        {onToggleStatus && (
-          <button onClick={() => onToggleStatus(book)}>
-            Marcar como {book.status === "Lido" ? "Não lido" : "Lido"}
-          </button>
-        )}
+    <div style={{ marginBottom: "10px" }}>
+      <strong>{book.title}</strong> - {book.author} - <em>{book.status}</em>
+
+      <button
+        onClick={() => onToggleStatus && onToggleStatus(book)}
+        style={{ marginLeft: "10px" }}
+      >
+        {book.status === "Lido" ? "Marcar como Não lido" : "Marcar como Lido"}
+      </button>
+
+      <button
+        onClick={() => onDelete(book._id!)}
+        style={{ marginLeft: "10px" }}
+      >
+        Remover
+      </button>
     </div>
-    );
+  );
 };
 
 export default BookItem;
